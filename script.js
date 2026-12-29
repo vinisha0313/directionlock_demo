@@ -122,9 +122,9 @@ const DIRECTIONS = {
   right: { name: "right", arrow: "→", column: 1, row: 0 }
 };
 const TUTORIAL_STEPS = [
-  "Move one cell with an arrow key or WASD.",
-  "After a successful move, that direction is locked for your next move.",
-  "Choose a different direction next. Arrow and WASD keys share each lock; blocked moves don't change it."
+  "Move with the arrow keys or WASD.",
+  "You can't move the same direction twice in a row.",
+  "Reach the goal before time ends."
 ];
 const KEY_DIRECTIONS = {
   arrowup: DIRECTIONS.up,
@@ -619,12 +619,12 @@ function flashDirectionHud() {
 function showTutorialStep() {
   tutorialStepCount.textContent = `STEP ${tutorialStep + 1} OF ${TUTORIAL_STEPS.length}`;
   tutorialMessage.textContent = TUTORIAL_STEPS[tutorialStep];
-  tutorialNextButton.textContent =
-    tutorialStep === TUTORIAL_STEPS.length - 1 ? "Start Level" : "Next";
+  tutorialNextButton.textContent = "Next";
 }
 
-// Begin the timer and game loop after the tutorial is complete.
+// Begin the timer and game loop when Start Level is clicked.
 function startLevel() {
+  levelIntro.hidden = true;
   tutorialScreen.hidden = true;
   gameArea.hidden = false;
 
@@ -734,14 +734,14 @@ touchControls.querySelectorAll("[data-direction]").forEach((button) => {
 
 startButton.addEventListener("click", () => {
   titleScreen.hidden = true;
-  levelIntro.hidden = false;
+  levelIntro.hidden = true;
+  tutorialStep = 0;
+  showTutorialStep();
+  tutorialScreen.hidden = false;
 });
 
 levelStartButton.addEventListener("click", () => {
-  tutorialStep = 0;
-  showTutorialStep();
-  levelIntro.hidden = true;
-  tutorialScreen.hidden = false;
+  startLevel();
 });
 
 tutorialNextButton.addEventListener("click", () => {
@@ -751,7 +751,8 @@ tutorialNextButton.addEventListener("click", () => {
     return;
   }
 
-  startLevel();
+  tutorialScreen.hidden = true;
+  levelIntro.hidden = false;
 });
 
 restartButton.addEventListener("click", restartLevel);
