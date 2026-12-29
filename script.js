@@ -4,6 +4,7 @@ const gameArea = document.getElementById("game-area");
 const directionHud = document.getElementById("direction-hud");
 const directionArrow = document.getElementById("direction-arrow");
 const directionWord = document.getElementById("direction-word");
+const completionMessage = document.getElementById("completion-message");
 const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
@@ -56,6 +57,7 @@ if (!context) {
 
 let gameStarted = false;
 let lockedDirection = null;
+let levelComplete = false;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -113,11 +115,16 @@ function drawGoal() {
   const x = level.goal.column * GRID_SIZE + inset;
   const y = level.goal.row * GRID_SIZE + inset;
 
+  context.save();
+  context.shadowColor = "#ffca70";
+  context.shadowBlur = 18;
   context.fillStyle = "#ffca70";
   context.fillRect(x, y, size, size);
+  context.shadowBlur = 0;
   context.strokeStyle = "#fff1c8";
   context.lineWidth = 2;
   context.strokeRect(x, y, size, size);
+  context.restore();
 }
 
 function gameLoop() {
@@ -125,7 +132,10 @@ function gameLoop() {
   drawWalls();
   drawGoal();
   drawPlayer();
-  requestAnimationFrame(gameLoop);
+
+  if (!levelComplete) {
+    requestAnimationFrame(gameLoop);
+  }
 }
 
 function updateDirectionHud() {
@@ -158,7 +168,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (!gameStarted || event.repeat) {
+  if (!gameStarted || levelComplete || event.repeat) {
     return;
   }
 
@@ -180,6 +190,11 @@ window.addEventListener("keydown", (event) => {
   PLAYER_CELL.row = nextRow;
   lockedDirection = direction.name;
   updateDirectionHud();
+
+  if (PLAYER_CELL.column === level.goal.column && PLAYER_CELL.row === level.goal.row) {
+    levelComplete = true;
+    completionMessage.hidden = false;
+  }
 });
 
 startButton.addEventListener("click", () => {
