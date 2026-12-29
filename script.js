@@ -650,6 +650,11 @@ function handleDirection(direction) {
   const nextColumn = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
   const nextRow = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
 
+  if (nextColumn === PLAYER_CELL.column && nextRow === PLAYER_CELL.row) {
+    playSound("blocked");
+    return;
+  }
+
   if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     playSound("blocked");
     return;
