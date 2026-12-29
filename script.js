@@ -55,6 +55,36 @@ const LEVEL_2 = {
     { column: 7, row: 5 },
     { column: 6, row: 7 },
     { column: 8, row: 6 }
+  ],
+  hazards: [
+    {
+      stepDuration: 900,
+      path: [
+        { column: 10, row: 1 },
+        { column: 11, row: 1 },
+        { column: 12, row: 1 },
+        { column: 13, row: 1 }
+      ]
+    },
+    {
+      stepDuration: 900,
+      path: [
+        { column: 10, row: 4 },
+        { column: 10, row: 5 },
+        { column: 10, row: 6 },
+        { column: 10, row: 7 }
+      ]
+    },
+    {
+      stepDuration: 900,
+      path: [
+        { column: 2, row: 10 },
+        { column: 3, row: 10 },
+        { column: 4, row: 10 },
+        { column: 5, row: 10 },
+        { column: 6, row: 10 }
+      ]
+    }
   ]
 };
 let currentLevel = LEVEL_1;
@@ -93,6 +123,8 @@ let gameLoopRunning = false;
 let lockedDirection = null;
 let levelComplete = false;
 let tutorialStep = 0;
+let activeHazards = [];
+let lastFrameTime = null;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -162,16 +194,68 @@ function drawGoal() {
   context.restore();
 }
 
-function gameLoop() {
+function drawHazards() {
+  const size = 22;
+  const inset = (GRID_SIZE - size) / 2;
+
+  activeHazards.forEach(({ cell }) => {
+    const x = cell.column * GRID_SIZE + inset;
+    const y = cell.row * GRID_SIZE + inset;
+
+    context.save();
+    context.shadowColor = "#ff365d";
+    context.shadowBlur = 14;
+    context.fillStyle = "#ff365d";
+    context.fillRect(x, y, size, size);
+    context.restore();
+  });
+}
+
+function updateHazards(deltaTime) {
+  activeHazards.forEach((hazard) => {
+    hazard.elapsed += deltaTime;
+
+    while (hazard.elapsed >= hazard.stepDuration) {
+      hazard.elapsed -= hazard.stepDuration;
+      const nextIndex = hazard.pathIndex + hazard.direction;
+
+      if (nextIndex < 0 || nextIndex >= hazard.path.length) {
+        hazard.direction *= -1;
+      }
+
+      hazard.pathIndex += hazard.direction;
+      hazard.cell = hazard.path[hazard.pathIndex];
+    }
+  });
+}
+
+function resetHazards() {
+  activeHazards = (currentLevel.hazards || []).map((hazard, index) => ({
+    path: hazard.path,
+    stepDuration: hazard.stepDuration,
+    pathIndex: 0,
+    direction: 1,
+    elapsed: index * 250,
+    cell: hazard.path[0]
+  }));
+  lastFrameTime = null;
+}
+
+function gameLoop(timestamp) {
+  const deltaTime = lastFrameTime === null ? 0 : Math.min(timestamp - lastFrameTime, 100);
+  lastFrameTime = timestamp;
+  updateHazards(deltaTime);
   drawGrid();
   drawWalls();
   drawGoal();
+  drawHazards();
   drawPlayer();
 
   if (!levelComplete) {
     requestAnimationFrame(gameLoop);
   } else {
     gameLoopRunning = false;
+    lastFrameTime = null;
   }
 }
 
@@ -193,6 +277,7 @@ function restartLevel() {
   level2Briefing.hidden = true;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
+  resetHazards();
   startGameLoop();
 }
 
