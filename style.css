@@ -272,6 +272,39 @@ h1 span {
   line-height: 1.7;
 }
 
+.how-to-play {
+  max-width: 460px;
+  margin: 0 auto 28px;
+  padding: 18px 22px;
+  border: 1px solid rgba(127, 255, 212, 0.24);
+  border-radius: 8px;
+  background: rgba(13, 17, 32, 0.78);
+  text-align: left;
+}
+
+.how-to-play h2 {
+  margin: 0 0 12px;
+  color: #7fffd4;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.how-to-play ul {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 8px;
+  color: #c0c6d9;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.how-to-play li::marker {
+  color: #8d7bff;
+}
+
 .start-button {
   min-width: 190px;
   padding: 16px 28px;
@@ -412,6 +445,10 @@ h1 span {
     padding: clamp(24px, 7svh, 48px) 8px;
   }
 
+  .title-screen h1 {
+    font-size: clamp(2.5rem, 10vw, 4.5rem);
+  }
+
   .description {
     font-size: 0.95rem;
   }
@@ -452,12 +489,41 @@ h1 span {
     padding-block: 12px;
   }
 
+  .title-screen {
+    padding-block: 8px;
+  }
+
+  .title-screen .description {
+    margin-block: 10px 12px;
+  }
+
+  .title-screen .how-to-play {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+  }
+
+  .title-screen .how-to-play ul {
+    gap: 4px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
   .eyebrow {
     margin-bottom: 10px;
   }
 
   .description {
     margin-block: 14px 18px;
+  }
+
+  .how-to-play {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+  }
+
+  .how-to-play ul {
+    gap: 6px;
+    font-size: 0.85rem;
   }
 
   .level-details {

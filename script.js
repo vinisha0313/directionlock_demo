@@ -249,6 +249,7 @@ function drawHazards() {
   });
 }
 
+// Advance each patrol in fixed steps, reversing it at the ends of its path.
 function updateHazards(deltaTime) {
   activeHazards.forEach((hazard) => {
     hazard.elapsed += deltaTime;
@@ -304,6 +305,7 @@ function resetPlayerMotion() {
   playerMotion = null;
 }
 
+// End the run when a hazard occupies the player's current cell.
 function checkHazardCollision() {
   const collided = activeHazards.some(({ cell }) =>
     cell.column === PLAYER_CELL.column && cell.row === PLAYER_CELL.row
@@ -342,6 +344,7 @@ function drawGame() {
   drawPlayer();
 }
 
+// Update gameplay state and render each active animation frame.
 function gameLoop(timestamp) {
   if (!gameStarted) {
     gameLoopRunning = false;
@@ -512,6 +515,7 @@ function stopLevelTimer() {
   }
 }
 
+// Start a fresh countdown for the selected level.
 function startLevelTimer() {
   stopLevelTimer();
   timeRemaining = currentLevel.timeLimit;
@@ -537,6 +541,7 @@ function startLevelTimer() {
   }, 1000);
 }
 
+// Reset the selected level without changing the level or saved high score.
 function restartLevel() {
   PLAYER_CELL.column = currentLevel.start.column;
   PLAYER_CELL.row = currentLevel.start.row;
@@ -561,6 +566,7 @@ function restartLevel() {
   startGameLoop();
 }
 
+// Return to the Level 1 briefing while keeping the saved high score.
 function playAgain() {
   stopLevelTimer();
   currentLevel = LEVEL_1;
@@ -617,6 +623,7 @@ function showTutorialStep() {
     tutorialStep === TUTORIAL_STEPS.length - 1 ? "Start Level" : "Next";
 }
 
+// Begin the timer and game loop after the tutorial is complete.
 function startLevel() {
   tutorialScreen.hidden = true;
   gameArea.hidden = false;
@@ -634,6 +641,7 @@ function startLevel() {
   startGameLoop();
 }
 
+// Apply the shared movement rules for keyboard and touch input.
 function handleDirection(direction) {
   if (!gameStarted || levelComplete || gameOver || timeUp) {
     return;
