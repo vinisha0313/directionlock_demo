@@ -24,15 +24,21 @@ const level = [
   { column: 15, row: 11 },
   { column: 16, row: 11 }
 ];
+const DIRECTIONS = {
+  up: { name: "up", column: 0, row: -1 },
+  down: { name: "down", column: 0, row: 1 },
+  left: { name: "left", column: -1, row: 0 },
+  right: { name: "right", column: 1, row: 0 }
+};
 const KEY_DIRECTIONS = {
-  arrowup: { column: 0, row: -1 },
-  w: { column: 0, row: -1 },
-  arrowdown: { column: 0, row: 1 },
-  s: { column: 0, row: 1 },
-  arrowleft: { column: -1, row: 0 },
-  a: { column: -1, row: 0 },
-  arrowright: { column: 1, row: 0 },
-  d: { column: 1, row: 0 }
+  arrowup: DIRECTIONS.up,
+  w: DIRECTIONS.up,
+  arrowdown: DIRECTIONS.down,
+  s: DIRECTIONS.down,
+  arrowleft: DIRECTIONS.left,
+  a: DIRECTIONS.left,
+  arrowright: DIRECTIONS.right,
+  d: DIRECTIONS.right
 };
 
 if (!context) {
@@ -40,6 +46,7 @@ if (!context) {
 }
 
 let gameStarted = false;
+let lockedDirection = null;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -110,7 +117,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (!gameStarted || event.repeat) {
+  if (!gameStarted || event.repeat || direction.name === lockedDirection) {
     return;
   }
 
@@ -125,6 +132,7 @@ window.addEventListener("keydown", (event) => {
 
   PLAYER_CELL.column = nextColumn;
   PLAYER_CELL.row = nextRow;
+  lockedDirection = direction.name;
 });
 
 startButton.addEventListener("click", () => {
