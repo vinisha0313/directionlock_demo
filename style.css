@@ -104,11 +104,62 @@ body::before {
   animation: lock-flash 360ms ease-out;
 }
 
-.title-screen {
+.title-screen,
+.pre-game-screen {
   width: min(100%, 620px);
   padding: 64px 32px;
   text-align: center;
   animation: rise-in 650ms ease-out both;
+}
+
+.pre-game-screen[hidden] {
+  display: none;
+}
+
+.pre-game-screen h2 {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  letter-spacing: -0.06em;
+}
+
+.level-details {
+  max-width: 380px;
+  margin: 32px auto 36px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.level-details div {
+  padding: 16px 12px;
+  border: 1px solid rgba(141, 123, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(18, 22, 39, 0.8);
+}
+
+.level-details dt {
+  margin-bottom: 6px;
+  color: #a4abc2;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.level-details dd {
+  margin: 0;
+  color: #7fffd4;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.tutorial-message {
+  min-height: 3.4em;
+  max-width: 460px;
+  margin: 28px auto 36px;
+  color: #c0c6d9;
+  font-size: 1.05rem;
+  line-height: 1.7;
 }
 
 .eyebrow {
@@ -207,7 +258,8 @@ h1 span {
     padding: 24px 12px;
   }
 
-  .title-screen {
+  .title-screen,
+  .pre-game-screen {
     padding: 48px 8px;
   }
 

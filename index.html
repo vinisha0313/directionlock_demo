@@ -17,6 +17,29 @@
         <button class="start-button" id="start-button" type="button">Start Game</button>
       </section>
 
+      <section class="pre-game-screen" id="level-intro" aria-labelledby="level-heading" hidden>
+        <p class="eyebrow">GET READY</p>
+        <h2 id="level-heading">Level 1</h2>
+        <dl class="level-details">
+          <div>
+            <dt>Difficulty</dt>
+            <dd>Easy</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>60s</dd>
+          </div>
+        </dl>
+        <button class="start-button" id="level-start-button" type="button">Start Level</button>
+      </section>
+
+      <section class="pre-game-screen" id="tutorial-screen" aria-labelledby="tutorial-heading" hidden>
+        <p class="eyebrow" id="tutorial-step-count"></p>
+        <h2 id="tutorial-heading">How to play</h2>
+        <p class="tutorial-message" id="tutorial-message"></p>
+        <button class="start-button" id="tutorial-next-button" type="button">Next</button>
+      </section>
+
       <section class="game-area" id="game-area" aria-label="Direction Lock game" hidden>
         <div class="direction-hud" id="direction-hud" aria-live="polite" aria-atomic="true">
           <span class="direction-arrow" id="direction-arrow" aria-hidden="true">—</span>

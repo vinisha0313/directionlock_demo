@@ -1,5 +1,11 @@
 const titleScreen = document.getElementById("title-screen");
 const startButton = document.getElementById("start-button");
+const levelIntro = document.getElementById("level-intro");
+const levelStartButton = document.getElementById("level-start-button");
+const tutorialScreen = document.getElementById("tutorial-screen");
+const tutorialStepCount = document.getElementById("tutorial-step-count");
+const tutorialMessage = document.getElementById("tutorial-message");
+const tutorialNextButton = document.getElementById("tutorial-next-button");
 const gameArea = document.getElementById("game-area");
 const directionHud = document.getElementById("direction-hud");
 const directionArrow = document.getElementById("direction-arrow");
@@ -40,6 +46,11 @@ const DIRECTIONS = {
   left: { name: "left", arrow: "←", column: -1, row: 0 },
   right: { name: "right", arrow: "→", column: 1, row: 0 }
 };
+const TUTORIAL_STEPS = [
+  "Move one cell with an arrow key or WASD.",
+  "After a successful move, that direction is locked for your next move.",
+  "Choose a different direction next. Arrow and WASD keys share each lock; blocked moves don't change it."
+];
 const KEY_DIRECTIONS = {
   arrowup: DIRECTIONS.up,
   w: DIRECTIONS.up,
@@ -58,6 +69,7 @@ if (!context) {
 let gameStarted = false;
 let lockedDirection = null;
 let levelComplete = false;
+let tutorialStep = 0;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -156,6 +168,24 @@ function flashDirectionHud() {
   directionHud.classList.add("is-flashing");
 }
 
+function showTutorialStep() {
+  tutorialStepCount.textContent = `STEP ${tutorialStep + 1} OF ${TUTORIAL_STEPS.length}`;
+  tutorialMessage.textContent = TUTORIAL_STEPS[tutorialStep];
+  tutorialNextButton.textContent =
+    tutorialStep === TUTORIAL_STEPS.length - 1 ? "Start Level" : "Next";
+}
+
+function startLevel() {
+  if (gameStarted) {
+    return;
+  }
+
+  gameStarted = true;
+  tutorialScreen.hidden = true;
+  gameArea.hidden = false;
+  requestAnimationFrame(gameLoop);
+}
+
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   const direction = KEY_DIRECTIONS[key];
@@ -198,12 +228,23 @@ window.addEventListener("keydown", (event) => {
 });
 
 startButton.addEventListener("click", () => {
-  if (gameStarted) {
+  titleScreen.hidden = true;
+  levelIntro.hidden = false;
+});
+
+levelStartButton.addEventListener("click", () => {
+  tutorialStep = 0;
+  showTutorialStep();
+  levelIntro.hidden = true;
+  tutorialScreen.hidden = false;
+});
+
+tutorialNextButton.addEventListener("click", () => {
+  if (tutorialStep < TUTORIAL_STEPS.length - 1) {
+    tutorialStep += 1;
+    showTutorialStep();
     return;
   }
 
-  gameStarted = true;
-  titleScreen.hidden = true;
-  gameArea.hidden = false;
-  requestAnimationFrame(gameLoop);
+  startLevel();
 });
