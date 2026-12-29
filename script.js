@@ -8,6 +8,16 @@ const PLAYER_CELL = {
   column: Math.floor(gameCanvas.width / GRID_SIZE / 2),
   row: Math.floor(gameCanvas.height / GRID_SIZE / 2)
 };
+const KEY_DIRECTIONS = {
+  arrowup: { column: 0, row: -1 },
+  w: { column: 0, row: -1 },
+  arrowdown: { column: 0, row: 1 },
+  s: { column: 0, row: 1 },
+  arrowleft: { column: -1, row: 0 },
+  a: { column: -1, row: 0 },
+  arrowright: { column: 1, row: 0 },
+  d: { column: 1, row: 0 }
+};
 
 if (!context) {
   throw new Error("Unable to initialize the game canvas.");
@@ -53,6 +63,29 @@ function gameLoop() {
   drawPlayer();
   requestAnimationFrame(gameLoop);
 }
+
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  const direction = KEY_DIRECTIONS[key];
+
+  if (!direction) {
+    return;
+  }
+
+  if (key.startsWith("arrow")) {
+    event.preventDefault();
+  }
+
+  if (!gameStarted || event.repeat) {
+    return;
+  }
+
+  const maxColumn = Math.floor(gameCanvas.width / GRID_SIZE) - 1;
+  const maxRow = Math.floor(gameCanvas.height / GRID_SIZE) - 1;
+
+  PLAYER_CELL.column = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
+  PLAYER_CELL.row = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
+});
 
 startButton.addEventListener("click", () => {
   if (gameStarted) {
