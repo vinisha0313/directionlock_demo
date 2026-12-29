@@ -1,5 +1,9 @@
 const titleScreen = document.getElementById("title-screen");
 const startButton = document.getElementById("start-button");
+const gameArea = document.getElementById("game-area");
+const directionHud = document.getElementById("direction-hud");
+const directionArrow = document.getElementById("direction-arrow");
+const directionWord = document.getElementById("direction-word");
 const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
@@ -25,10 +29,10 @@ const level = [
   { column: 16, row: 11 }
 ];
 const DIRECTIONS = {
-  up: { name: "up", column: 0, row: -1 },
-  down: { name: "down", column: 0, row: 1 },
-  left: { name: "left", column: -1, row: 0 },
-  right: { name: "right", column: 1, row: 0 }
+  up: { name: "up", arrow: "↑", column: 0, row: -1 },
+  down: { name: "down", arrow: "↓", column: 0, row: 1 },
+  left: { name: "left", arrow: "←", column: -1, row: 0 },
+  right: { name: "right", arrow: "→", column: 1, row: 0 }
 };
 const KEY_DIRECTIONS = {
   arrowup: DIRECTIONS.up,
@@ -105,6 +109,24 @@ function gameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
+function updateDirectionHud() {
+  if (!lockedDirection) {
+    directionArrow.textContent = "—";
+    directionWord.textContent = "NO LOCK";
+    return;
+  }
+
+  const direction = DIRECTIONS[lockedDirection];
+  directionArrow.textContent = direction.arrow;
+  directionWord.textContent = direction.name.toUpperCase();
+}
+
+function flashDirectionHud() {
+  directionHud.classList.remove("is-flashing");
+  void directionHud.offsetWidth;
+  directionHud.classList.add("is-flashing");
+}
+
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   const direction = KEY_DIRECTIONS[key];
@@ -117,7 +139,12 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (!gameStarted || event.repeat || direction.name === lockedDirection) {
+  if (!gameStarted || event.repeat) {
+    return;
+  }
+
+  if (direction.name === lockedDirection) {
+    flashDirectionHud();
     return;
   }
 
@@ -133,6 +160,7 @@ window.addEventListener("keydown", (event) => {
   PLAYER_CELL.column = nextColumn;
   PLAYER_CELL.row = nextRow;
   lockedDirection = direction.name;
+  updateDirectionHud();
 });
 
 startButton.addEventListener("click", () => {
@@ -142,6 +170,6 @@ startButton.addEventListener("click", () => {
 
   gameStarted = true;
   titleScreen.hidden = true;
-  gameCanvas.hidden = false;
+  gameArea.hidden = false;
   requestAnimationFrame(gameLoop);
 });

@@ -42,6 +42,49 @@ body::before {
   padding: 48px 24px;
 }
 
+.game-area {
+  width: min(800px, 100%);
+  display: grid;
+  gap: 12px;
+}
+
+.game-area[hidden] {
+  display: none;
+}
+
+.direction-hud {
+  min-width: 154px;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 16px;
+  border: 1px solid rgba(127, 255, 212, 0.4);
+  border-radius: 6px;
+  background: rgba(13, 17, 32, 0.9);
+  box-shadow: 0 0 20px rgba(127, 255, 212, 0.08);
+}
+
+.direction-arrow {
+  color: #7fffd4;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.direction-word {
+  color: #dce5ff;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.direction-hud.is-flashing {
+  animation: lock-flash 360ms ease-out;
+}
+
 .title-screen {
   width: min(100%, 620px);
   padding: 64px 32px;
@@ -129,6 +172,14 @@ h1 span {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes lock-flash {
+  35% {
+    border-color: #7fffd4;
+    background: rgba(127, 255, 212, 0.28);
+    box-shadow: 0 0 28px rgba(127, 255, 212, 0.45);
   }
 }
 

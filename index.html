@@ -17,14 +17,19 @@
         <button class="start-button" id="start-button" type="button">Start Game</button>
       </section>
 
-      <canvas
-        class="game-canvas"
-        id="game-canvas"
-        width="800"
-        height="600"
-        aria-label="Direction Lock game canvas"
-        hidden
-      ></canvas>
+      <section class="game-area" id="game-area" aria-label="Direction Lock game" hidden>
+        <div class="direction-hud" id="direction-hud" aria-live="polite" aria-atomic="true">
+          <span class="direction-arrow" id="direction-arrow" aria-hidden="true">—</span>
+          <span class="direction-word" id="direction-word">NO LOCK</span>
+        </div>
+        <canvas
+          class="game-canvas"
+          id="game-canvas"
+          width="800"
+          height="600"
+          aria-label="Direction Lock game canvas"
+        ></canvas>
+      </section>
     </main>
     <script src="script.js"></script>
   </body>
