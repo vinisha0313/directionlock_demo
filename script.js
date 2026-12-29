@@ -2,6 +2,8 @@ const titleScreen = document.getElementById("title-screen");
 const startButton = document.getElementById("start-button");
 const levelIntro = document.getElementById("level-intro");
 const levelStartButton = document.getElementById("level-start-button");
+const level2Briefing = document.getElementById("level2-briefing");
+const level2StartButton = document.getElementById("level2-start-button");
 const tutorialScreen = document.getElementById("tutorial-screen");
 const tutorialStepCount = document.getElementById("tutorial-step-count");
 const tutorialMessage = document.getElementById("tutorial-message");
@@ -16,7 +18,8 @@ const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
 const PLAYER_SIZE = 28;
-const level = {
+const LEVEL_1 = {
+  id: 1,
   start: { column: 10, row: 7 },
   goal: { column: 12, row: 8 },
   walls: [
@@ -37,9 +40,27 @@ const level = {
     { column: 16, row: 11 }
   ]
 };
+const LEVEL_2 = {
+  id: 2,
+  start: { column: 2, row: 2 },
+  goal: { column: 7, row: 7 },
+  walls: [
+    { column: 2, row: 3 },
+    { column: 4, row: 2 },
+    { column: 3, row: 4 },
+    { column: 5, row: 3 },
+    { column: 4, row: 5 },
+    { column: 6, row: 4 },
+    { column: 5, row: 6 },
+    { column: 7, row: 5 },
+    { column: 6, row: 7 },
+    { column: 8, row: 6 }
+  ]
+};
+let currentLevel = LEVEL_1;
 const PLAYER_CELL = {
-  column: level.start.column,
-  row: level.start.row
+  column: currentLevel.start.column,
+  row: currentLevel.start.row
 };
 const DIRECTIONS = {
   up: { name: "up", arrow: "↑", column: 0, row: -1 },
@@ -114,7 +135,7 @@ function drawWalls() {
   context.strokeStyle = "#69769f";
   context.lineWidth = 2;
 
-  level.walls.forEach(({ column, row }) => {
+  currentLevel.walls.forEach(({ column, row }) => {
     const x = column * GRID_SIZE + inset;
     const y = row * GRID_SIZE + inset;
 
@@ -126,8 +147,8 @@ function drawWalls() {
 function drawGoal() {
   const inset = 4;
   const size = GRID_SIZE - inset * 2;
-  const x = level.goal.column * GRID_SIZE + inset;
-  const y = level.goal.row * GRID_SIZE + inset;
+  const x = currentLevel.goal.column * GRID_SIZE + inset;
+  const y = currentLevel.goal.row * GRID_SIZE + inset;
 
   context.save();
   context.shadowColor = "#ffca70";
@@ -164,11 +185,12 @@ function startGameLoop() {
 }
 
 function restartLevel() {
-  PLAYER_CELL.column = level.start.column;
-  PLAYER_CELL.row = level.start.row;
+  PLAYER_CELL.column = currentLevel.start.column;
+  PLAYER_CELL.row = currentLevel.start.row;
   lockedDirection = null;
   levelComplete = false;
   completionMessage.hidden = true;
+  level2Briefing.hidden = true;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   startGameLoop();
@@ -200,13 +222,14 @@ function showTutorialStep() {
 }
 
 function startLevel() {
+  tutorialScreen.hidden = true;
+  gameArea.hidden = false;
+
   if (gameStarted) {
     return;
   }
 
   gameStarted = true;
-  tutorialScreen.hidden = true;
-  gameArea.hidden = false;
   startGameLoop();
 }
 
@@ -236,7 +259,7 @@ window.addEventListener("keydown", (event) => {
   const nextColumn = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
   const nextRow = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
 
-  if (level.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+  if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     return;
   }
 
@@ -245,9 +268,13 @@ window.addEventListener("keydown", (event) => {
   lockedDirection = direction.name;
   updateDirectionHud();
 
-  if (PLAYER_CELL.column === level.goal.column && PLAYER_CELL.row === level.goal.row) {
+  if (PLAYER_CELL.column === currentLevel.goal.column && PLAYER_CELL.row === currentLevel.goal.row) {
     levelComplete = true;
     completionMessage.hidden = false;
+
+    if (currentLevel === LEVEL_1) {
+      level2Briefing.hidden = false;
+    }
   }
 });
 
@@ -274,3 +301,8 @@ tutorialNextButton.addEventListener("click", () => {
 });
 
 restartButton.addEventListener("click", restartLevel);
+
+level2StartButton.addEventListener("click", () => {
+  currentLevel = LEVEL_2;
+  restartLevel();
+});
