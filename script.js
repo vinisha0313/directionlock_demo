@@ -8,26 +8,31 @@ const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
 const PLAYER_SIZE = 28;
-const PLAYER_CELL = {
-  column: Math.floor(gameCanvas.width / GRID_SIZE / 2),
-  row: Math.floor(gameCanvas.height / GRID_SIZE / 2)
+const level = {
+  start: { column: 10, row: 7 },
+  goal: { column: 12, row: 8 },
+  walls: [
+    { column: 10, row: 6 },
+    { column: 10, row: 8 },
+    { column: 5, row: 5 },
+    { column: 6, row: 5 },
+    { column: 7, row: 5 },
+    { column: 14, row: 3 },
+    { column: 15, row: 3 },
+    { column: 16, row: 3 },
+    { column: 4, row: 9 },
+    { column: 5, row: 9 },
+    { column: 6, row: 9 },
+    { column: 13, row: 11 },
+    { column: 14, row: 11 },
+    { column: 15, row: 11 },
+    { column: 16, row: 11 }
+  ]
 };
-const level = [
-  { column: 10, row: 6 },
-  { column: 5, row: 5 },
-  { column: 6, row: 5 },
-  { column: 7, row: 5 },
-  { column: 14, row: 3 },
-  { column: 15, row: 3 },
-  { column: 16, row: 3 },
-  { column: 4, row: 9 },
-  { column: 5, row: 9 },
-  { column: 6, row: 9 },
-  { column: 13, row: 11 },
-  { column: 14, row: 11 },
-  { column: 15, row: 11 },
-  { column: 16, row: 11 }
-];
+const PLAYER_CELL = {
+  column: level.start.column,
+  row: level.start.row
+};
 const DIRECTIONS = {
   up: { name: "up", arrow: "↑", column: 0, row: -1 },
   down: { name: "down", arrow: "↓", column: 0, row: 1 },
@@ -93,7 +98,7 @@ function drawWalls() {
   context.strokeStyle = "#69769f";
   context.lineWidth = 2;
 
-  level.forEach(({ column, row }) => {
+  level.walls.forEach(({ column, row }) => {
     const x = column * GRID_SIZE + inset;
     const y = row * GRID_SIZE + inset;
 
@@ -102,9 +107,23 @@ function drawWalls() {
   });
 }
 
+function drawGoal() {
+  const inset = 4;
+  const size = GRID_SIZE - inset * 2;
+  const x = level.goal.column * GRID_SIZE + inset;
+  const y = level.goal.row * GRID_SIZE + inset;
+
+  context.fillStyle = "#ffca70";
+  context.fillRect(x, y, size, size);
+  context.strokeStyle = "#fff1c8";
+  context.lineWidth = 2;
+  context.strokeRect(x, y, size, size);
+}
+
 function gameLoop() {
   drawGrid();
   drawWalls();
+  drawGoal();
   drawPlayer();
   requestAnimationFrame(gameLoop);
 }
@@ -153,7 +172,7 @@ window.addEventListener("keydown", (event) => {
   const nextColumn = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
   const nextRow = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
 
-  if (level.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+  if (level.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
     return;
   }
 
