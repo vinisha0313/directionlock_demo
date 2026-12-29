@@ -12,11 +12,11 @@
 }
 
 body {
-  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   display: grid;
   place-items: center;
+  place-items: safe center;
   overflow-x: hidden;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(32, 47, 91, 0.3), transparent 58%),
@@ -36,10 +36,10 @@ body::before {
 }
 
 .game-shell {
-  width: min(100% - 32px, 920px);
+  width: min(100%, 920px);
   display: grid;
   place-items: center;
-  padding: 48px 24px;
+  padding: clamp(16px, 5vh, 48px) clamp(12px, 3vw, 24px);
 }
 
 .game-area {
@@ -300,7 +300,8 @@ h1 span {
 
 .game-canvas {
   display: block;
-  width: min(800px, 100%);
+  width: 100%;
+  max-width: 800px;
   height: auto;
   aspect-ratio: 4 / 3;
   border: 1px solid rgba(141, 123, 255, 0.6);
@@ -311,6 +312,63 @@ h1 span {
 
 .game-canvas[hidden] {
   display: none;
+}
+
+.touch-controls {
+  display: none;
+}
+
+.touch-controls[hidden] {
+  display: none;
+}
+
+.touch-control {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 60px;
+  border: 1px solid rgba(141, 123, 255, 0.6);
+  border-radius: 10px;
+  background: #141a2d;
+  box-shadow: 0 0 18px rgba(60, 69, 135, 0.18);
+  color: #7fffd4;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-control:hover {
+  border-color: #a296ff;
+  background: #202744;
+}
+
+.touch-control:active {
+  transform: scale(0.96);
+}
+
+.touch-control:focus-visible {
+  outline: 3px solid #7fffd4;
+  outline-offset: 3px;
+}
+
+.touch-up {
+  grid-area: up;
+}
+
+.touch-left {
+  grid-area: left;
+}
+
+.touch-down {
+  grid-area: down;
+}
+
+.touch-right {
+  grid-area: right;
 }
 
 @keyframes rise-in {
@@ -346,16 +404,82 @@ h1 span {
 
 @media (max-width: 520px) {
   .game-shell {
-    padding: 24px 12px;
+    padding-block: 16px;
   }
 
   .title-screen,
   .pre-game-screen {
-    padding: 48px 8px;
+    padding: clamp(24px, 7svh, 48px) 8px;
   }
 
   .description {
     font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 680px), (pointer: coarse) {
+  .touch-controls:not([hidden]) {
+    width: max-content;
+    margin: 0 auto;
+    display: grid;
+    grid-template-areas:
+      ". up ."
+      "left down right";
+    grid-template-columns: repeat(3, 64px);
+    gap: 8px;
+    padding-top: 4px;
+  }
+}
+
+@media (max-height: 600px) {
+  .game-shell {
+    padding-block: 8px;
+  }
+
+  .game-area {
+    gap: 8px;
+  }
+
+  .game-canvas {
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100svh - 180px);
+    margin-inline: auto;
+  }
+
+  .title-screen,
+  .pre-game-screen {
+    padding-block: 12px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .description {
+    margin-block: 14px 18px;
+  }
+
+  .level-details {
+    margin-block: 16px 18px;
+  }
+
+  .tutorial-message {
+    margin-block: 14px 18px;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 680px), (max-height: 520px) and (pointer: coarse) {
+  .touch-controls:not([hidden]) {
+    grid-template-areas: "left up down right";
+    grid-template-columns: repeat(4, 48px);
+    gap: 6px;
+    padding-top: 0;
+  }
+
+  .touch-control {
+    min-width: 48px;
+    min-height: 48px;
   }
 }
 

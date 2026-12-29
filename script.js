@@ -23,6 +23,7 @@ const directionWord = document.getElementById("direction-word");
 const completionMessage = document.getElementById("completion-message");
 const restartButton = document.getElementById("restart-button");
 const muteButton = document.getElementById("mute-button");
+const touchControls = document.getElementById("touch-controls");
 const timerValue = document.getElementById("timer-value");
 const scoreValue = document.getElementById("score-value");
 const highScoreValue = document.getElementById("high-score-value");
@@ -312,6 +313,7 @@ function checkHazardCollision() {
     if (!gameOver) {
       gameOver = true;
       gameOverPanel.hidden = false;
+      touchControls.hidden = true;
       stopLevelTimer();
       playSound("lose");
     }
@@ -528,6 +530,7 @@ function startLevelTimer() {
     if (timeRemaining === 0) {
       timeUp = true;
       timeUpPanel.hidden = false;
+      touchControls.hidden = true;
       stopLevelTimer();
       playSound("lose");
     }
@@ -549,6 +552,7 @@ function restartLevel() {
   gameOverPanel.hidden = true;
   timeUpPanel.hidden = true;
   youWinPanel.hidden = true;
+  touchControls.hidden = false;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
@@ -621,6 +625,7 @@ function startLevel() {
     return;
   }
 
+  touchControls.hidden = false;
   gameStarted = true;
   if (!muted) {
     getAudioContext();
@@ -629,19 +634,8 @@ function startLevel() {
   startGameLoop();
 }
 
-window.addEventListener("keydown", (event) => {
-  const key = event.key.toLowerCase();
-  const direction = KEY_DIRECTIONS[key];
-
-  if (!direction) {
-    return;
-  }
-
-  if (key.startsWith("arrow")) {
-    event.preventDefault();
-  }
-
-  if (!gameStarted || levelComplete || gameOver || timeUp || event.repeat) {
+function handleDirection(direction) {
+  if (!gameStarted || levelComplete || gameOver || timeUp) {
     return;
   }
 
@@ -675,6 +669,7 @@ window.addEventListener("keydown", (event) => {
 
   if (PLAYER_CELL.column === currentLevel.goal.column && PLAYER_CELL.row === currentLevel.goal.row) {
     levelComplete = true;
+    touchControls.hidden = true;
     stopLevelTimer();
     completionMessage.hidden = false;
     saveHighScore();
@@ -693,6 +688,35 @@ window.addEventListener("keydown", (event) => {
   } else {
     playSound("move");
   }
+}
+
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+  const direction = KEY_DIRECTIONS[key];
+
+  if (!direction) {
+    return;
+  }
+
+  if (key.startsWith("arrow")) {
+    event.preventDefault();
+  }
+
+  if (event.repeat) {
+    return;
+  }
+
+  handleDirection(direction);
+});
+
+touchControls.querySelectorAll("[data-direction]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const direction = DIRECTIONS[button.dataset.direction];
+
+    if (direction) {
+      handleDirection(direction);
+    }
+  });
 });
 
 startButton.addEventListener("click", () => {
