@@ -131,6 +131,26 @@ body::before {
   text-align: right;
 }
 
+.score-hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(127, 255, 212, 0.28);
+  border-radius: 6px;
+  background: rgba(13, 17, 32, 0.9);
+  color: #a4abc2;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.score-hud strong {
+  margin-left: 4px;
+  color: #7fffd4;
+  font-size: 0.9rem;
+}
+
 .completion-message {
   margin: 0;
   justify-self: center;

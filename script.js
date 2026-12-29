@@ -19,10 +19,15 @@ const directionWord = document.getElementById("direction-word");
 const completionMessage = document.getElementById("completion-message");
 const restartButton = document.getElementById("restart-button");
 const timerValue = document.getElementById("timer-value");
+const scoreValue = document.getElementById("score-value");
+const highScoreValue = document.getElementById("high-score-value");
 const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
 const PLAYER_SIZE = 28;
+const HIGH_SCORE_STORAGE_KEY = "directionlock-high-score";
+const POINTS_PER_SECOND = 100;
+const MOVE_SCORE_PENALTY = 25;
 const LEVEL_1 = {
   id: 1,
   timeLimit: 60,
@@ -136,6 +141,9 @@ let activeHazards = [];
 let lastFrameTime = null;
 let timeRemaining = LEVEL_1.timeLimit;
 let timerInterval = null;
+let movesUsed = 0;
+let currentScore = 0;
+let highScore = loadHighScore();
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -309,6 +317,43 @@ function updateTimerHud() {
   timerValue.textContent = String(timeRemaining);
 }
 
+function loadHighScore() {
+  const storedScore = window.localStorage.getItem(HIGH_SCORE_STORAGE_KEY);
+
+  if (storedScore === null) {
+    return 0;
+  }
+
+  const parsedScore = Number(storedScore);
+
+  if (!/^\d+$/.test(storedScore) || !Number.isSafeInteger(parsedScore) || parsedScore < 0) {
+    console.warn("Ignoring invalid Direction Lock high score in localStorage.");
+    return 0;
+  }
+
+  return parsedScore;
+}
+
+function calculateScore() {
+  return Math.max(0, timeRemaining * POINTS_PER_SECOND - movesUsed * MOVE_SCORE_PENALTY);
+}
+
+function updateScoreHud() {
+  currentScore = calculateScore();
+  scoreValue.textContent = String(currentScore);
+  highScoreValue.textContent = String(highScore);
+}
+
+function saveHighScore() {
+  if (currentScore <= highScore) {
+    return;
+  }
+
+  window.localStorage.setItem(HIGH_SCORE_STORAGE_KEY, String(currentScore));
+  highScore = currentScore;
+  updateScoreHud();
+}
+
 function stopLevelTimer() {
   if (timerInterval !== null) {
     window.clearInterval(timerInterval);
@@ -320,6 +365,7 @@ function startLevelTimer() {
   stopLevelTimer();
   timeRemaining = currentLevel.timeLimit;
   updateTimerHud();
+  updateScoreHud();
   timerInterval = window.setInterval(() => {
     if (levelComplete || gameOver || timeUp) {
       stopLevelTimer();
@@ -328,6 +374,7 @@ function startLevelTimer() {
 
     timeRemaining = Math.max(0, timeRemaining - 1);
     updateTimerHud();
+    updateScoreHud();
 
     if (timeRemaining === 0) {
       timeUp = true;
@@ -344,6 +391,8 @@ function restartLevel() {
   levelComplete = false;
   gameOver = false;
   timeUp = false;
+  movesUsed = 0;
+  currentScore = 0;
   completionMessage.hidden = true;
   level2Briefing.hidden = true;
   gameOverPanel.hidden = true;
@@ -426,7 +475,9 @@ window.addEventListener("keydown", (event) => {
   PLAYER_CELL.column = nextColumn;
   PLAYER_CELL.row = nextRow;
   lockedDirection = direction.name;
+  movesUsed += 1;
   updateDirectionHud();
+  updateScoreHud();
 
   if (checkHazardCollision()) {
     return;
@@ -436,6 +487,7 @@ window.addEventListener("keydown", (event) => {
     levelComplete = true;
     stopLevelTimer();
     completionMessage.hidden = false;
+    saveHighScore();
 
     if (currentLevel === LEVEL_1) {
       level2Briefing.hidden = false;
