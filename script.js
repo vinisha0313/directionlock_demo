@@ -4,6 +4,8 @@ const levelIntro = document.getElementById("level-intro");
 const levelStartButton = document.getElementById("level-start-button");
 const level2Briefing = document.getElementById("level2-briefing");
 const level2StartButton = document.getElementById("level2-start-button");
+const gameOverPanel = document.getElementById("game-over-panel");
+const retryButton = document.getElementById("retry-button");
 const tutorialScreen = document.getElementById("tutorial-screen");
 const tutorialStepCount = document.getElementById("tutorial-step-count");
 const tutorialMessage = document.getElementById("tutorial-message");
@@ -122,6 +124,7 @@ let gameStarted = false;
 let gameLoopRunning = false;
 let lockedDirection = null;
 let levelComplete = false;
+let gameOver = false;
 let tutorialStep = 0;
 let activeHazards = [];
 let lastFrameTime = null;
@@ -229,6 +232,19 @@ function updateHazards(deltaTime) {
   });
 }
 
+function checkHazardCollision() {
+  const collided = activeHazards.some(({ cell }) =>
+    cell.column === PLAYER_CELL.column && cell.row === PLAYER_CELL.row
+  );
+
+  if (collided) {
+    gameOver = true;
+    gameOverPanel.hidden = false;
+  }
+
+  return collided;
+}
+
 function resetHazards() {
   activeHazards = (currentLevel.hazards || []).map((hazard, index) => ({
     path: hazard.path,
@@ -241,21 +257,33 @@ function resetHazards() {
   lastFrameTime = null;
 }
 
-function gameLoop(timestamp) {
-  const deltaTime = lastFrameTime === null ? 0 : Math.min(timestamp - lastFrameTime, 100);
-  lastFrameTime = timestamp;
-  updateHazards(deltaTime);
+function drawGame() {
   drawGrid();
   drawWalls();
   drawGoal();
   drawHazards();
   drawPlayer();
+}
 
-  if (!levelComplete) {
-    requestAnimationFrame(gameLoop);
-  } else {
+function gameLoop(timestamp) {
+  if (gameOver || levelComplete) {
+    drawGame();
     gameLoopRunning = false;
     lastFrameTime = null;
+    return;
+  }
+
+  const deltaTime = lastFrameTime === null ? 0 : Math.min(timestamp - lastFrameTime, 100);
+  lastFrameTime = timestamp;
+  updateHazards(deltaTime);
+
+  if (checkHazardCollision()) {
+    drawGame();
+    gameLoopRunning = false;
+    lastFrameTime = null;
+  } else {
+    drawGame();
+    requestAnimationFrame(gameLoop);
   }
 }
 
@@ -273,8 +301,10 @@ function restartLevel() {
   PLAYER_CELL.row = currentLevel.start.row;
   lockedDirection = null;
   levelComplete = false;
+  gameOver = false;
   completionMessage.hidden = true;
   level2Briefing.hidden = true;
+  gameOverPanel.hidden = true;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   resetHazards();
@@ -330,7 +360,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (!gameStarted || levelComplete || event.repeat) {
+  if (!gameStarted || levelComplete || gameOver || event.repeat) {
     return;
   }
 
@@ -352,6 +382,10 @@ window.addEventListener("keydown", (event) => {
   PLAYER_CELL.row = nextRow;
   lockedDirection = direction.name;
   updateDirectionHud();
+
+  if (checkHazardCollision()) {
+    return;
+  }
 
   if (PLAYER_CELL.column === currentLevel.goal.column && PLAYER_CELL.row === currentLevel.goal.row) {
     levelComplete = true;
@@ -386,6 +420,7 @@ tutorialNextButton.addEventListener("click", () => {
 });
 
 restartButton.addEventListener("click", restartLevel);
+retryButton.addEventListener("click", restartLevel);
 
 level2StartButton.addEventListener("click", () => {
   currentLevel = LEVEL_2;
