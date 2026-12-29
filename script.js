@@ -11,6 +11,7 @@ const directionHud = document.getElementById("direction-hud");
 const directionArrow = document.getElementById("direction-arrow");
 const directionWord = document.getElementById("direction-word");
 const completionMessage = document.getElementById("completion-message");
+const restartButton = document.getElementById("restart-button");
 const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
@@ -67,6 +68,7 @@ if (!context) {
 }
 
 let gameStarted = false;
+let gameLoopRunning = false;
 let lockedDirection = null;
 let levelComplete = false;
 let tutorialStep = 0;
@@ -147,7 +149,29 @@ function gameLoop() {
 
   if (!levelComplete) {
     requestAnimationFrame(gameLoop);
+  } else {
+    gameLoopRunning = false;
   }
+}
+
+function startGameLoop() {
+  if (gameLoopRunning) {
+    return;
+  }
+
+  gameLoopRunning = true;
+  requestAnimationFrame(gameLoop);
+}
+
+function restartLevel() {
+  PLAYER_CELL.column = level.start.column;
+  PLAYER_CELL.row = level.start.row;
+  lockedDirection = null;
+  levelComplete = false;
+  completionMessage.hidden = true;
+  directionHud.classList.remove("is-flashing");
+  updateDirectionHud();
+  startGameLoop();
 }
 
 function updateDirectionHud() {
@@ -183,7 +207,7 @@ function startLevel() {
   gameStarted = true;
   tutorialScreen.hidden = true;
   gameArea.hidden = false;
-  requestAnimationFrame(gameLoop);
+  startGameLoop();
 }
 
 window.addEventListener("keydown", (event) => {
@@ -248,3 +272,5 @@ tutorialNextButton.addEventListener("click", () => {
 
   startLevel();
 });
+
+restartButton.addEventListener("click", restartLevel);
