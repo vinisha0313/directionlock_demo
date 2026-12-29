@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Direction Lock</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <section class="title-screen" id="title-screen" aria-labelledby="game-title">
+        <p class="eyebrow">ARCADE CHALLENGE</p>
+        <h1 id="game-title">direction<span>lock</span></h1>
+        <p class="description">
+          your movement direction locks after each action.
+        </p>
+        <button class="start-button" id="start-button" type="button">Start Game</button>
+      </section>
+
+      <canvas
+        class="game-canvas"
+        id="game-canvas"
+        width="800"
+        height="600"
+        aria-label="Direction Lock game canvas"
+        hidden
+      ></canvas>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>
