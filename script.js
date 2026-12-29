@@ -8,6 +8,10 @@ const gameOverPanel = document.getElementById("game-over-panel");
 const retryButton = document.getElementById("retry-button");
 const timeUpPanel = document.getElementById("time-up-panel");
 const timeUpRetryButton = document.getElementById("time-up-retry-button");
+const youWinPanel = document.getElementById("you-win-panel");
+const finalScoreValue = document.getElementById("final-score");
+const finalHighScoreValue = document.getElementById("final-high-score");
+const playAgainButton = document.getElementById("play-again-button");
 const tutorialScreen = document.getElementById("tutorial-screen");
 const tutorialStepCount = document.getElementById("tutorial-step-count");
 const tutorialMessage = document.getElementById("tutorial-message");
@@ -283,8 +287,11 @@ function drawGame() {
 }
 
 function gameLoop(timestamp) {
-  if (gameOver || levelComplete || timeUp) {
-    drawGame();
+  if (!gameStarted || gameOver || levelComplete || timeUp) {
+    if (gameStarted) {
+      drawGame();
+    }
+
     gameLoopRunning = false;
     lastFrameTime = null;
     return;
@@ -397,11 +404,43 @@ function restartLevel() {
   level2Briefing.hidden = true;
   gameOverPanel.hidden = true;
   timeUpPanel.hidden = true;
+  youWinPanel.hidden = true;
+  restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   resetHazards();
   startLevelTimer();
   startGameLoop();
+}
+
+function playAgain() {
+  stopLevelTimer();
+  currentLevel = LEVEL_1;
+  PLAYER_CELL.column = currentLevel.start.column;
+  PLAYER_CELL.row = currentLevel.start.row;
+  gameStarted = false;
+  lockedDirection = null;
+  levelComplete = false;
+  gameOver = false;
+  timeUp = false;
+  movesUsed = 0;
+  currentScore = 0;
+  timeRemaining = currentLevel.timeLimit;
+  titleScreen.hidden = true;
+  levelIntro.hidden = false;
+  tutorialScreen.hidden = true;
+  gameArea.hidden = true;
+  completionMessage.hidden = true;
+  level2Briefing.hidden = true;
+  gameOverPanel.hidden = true;
+  timeUpPanel.hidden = true;
+  youWinPanel.hidden = true;
+  restartButton.hidden = false;
+  directionHud.classList.remove("is-flashing");
+  updateDirectionHud();
+  updateTimerHud();
+  updateScoreHud();
+  resetHazards();
 }
 
 function updateDirectionHud() {
@@ -491,6 +530,12 @@ window.addEventListener("keydown", (event) => {
 
     if (currentLevel === LEVEL_1) {
       level2Briefing.hidden = false;
+    } else {
+      completionMessage.hidden = true;
+      finalScoreValue.textContent = String(currentScore);
+      finalHighScoreValue.textContent = String(highScore);
+      youWinPanel.hidden = false;
+      restartButton.hidden = true;
     }
   }
 });
@@ -520,6 +565,7 @@ tutorialNextButton.addEventListener("click", () => {
 restartButton.addEventListener("click", restartLevel);
 retryButton.addEventListener("click", restartLevel);
 timeUpRetryButton.addEventListener("click", restartLevel);
+playAgainButton.addEventListener("click", playAgain);
 
 level2StartButton.addEventListener("click", () => {
   currentLevel = LEVEL_2;
