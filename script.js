@@ -6,6 +6,8 @@ const level2Briefing = document.getElementById("level2-briefing");
 const level2StartButton = document.getElementById("level2-start-button");
 const gameOverPanel = document.getElementById("game-over-panel");
 const retryButton = document.getElementById("retry-button");
+const timeUpPanel = document.getElementById("time-up-panel");
+const timeUpRetryButton = document.getElementById("time-up-retry-button");
 const tutorialScreen = document.getElementById("tutorial-screen");
 const tutorialStepCount = document.getElementById("tutorial-step-count");
 const tutorialMessage = document.getElementById("tutorial-message");
@@ -16,12 +18,14 @@ const directionArrow = document.getElementById("direction-arrow");
 const directionWord = document.getElementById("direction-word");
 const completionMessage = document.getElementById("completion-message");
 const restartButton = document.getElementById("restart-button");
+const timerValue = document.getElementById("timer-value");
 const gameCanvas = document.getElementById("game-canvas");
 const context = gameCanvas.getContext("2d");
 const GRID_SIZE = 40;
 const PLAYER_SIZE = 28;
 const LEVEL_1 = {
   id: 1,
+  timeLimit: 60,
   start: { column: 10, row: 7 },
   goal: { column: 12, row: 8 },
   walls: [
@@ -44,6 +48,7 @@ const LEVEL_1 = {
 };
 const LEVEL_2 = {
   id: 2,
+  timeLimit: 45,
   start: { column: 2, row: 2 },
   goal: { column: 7, row: 7 },
   walls: [
@@ -125,9 +130,12 @@ let gameLoopRunning = false;
 let lockedDirection = null;
 let levelComplete = false;
 let gameOver = false;
+let timeUp = false;
 let tutorialStep = 0;
 let activeHazards = [];
 let lastFrameTime = null;
+let timeRemaining = LEVEL_1.timeLimit;
+let timerInterval = null;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -240,6 +248,7 @@ function checkHazardCollision() {
   if (collided) {
     gameOver = true;
     gameOverPanel.hidden = false;
+    stopLevelTimer();
   }
 
   return collided;
@@ -266,7 +275,7 @@ function drawGame() {
 }
 
 function gameLoop(timestamp) {
-  if (gameOver || levelComplete) {
+  if (gameOver || levelComplete || timeUp) {
     drawGame();
     gameLoopRunning = false;
     lastFrameTime = null;
@@ -296,18 +305,53 @@ function startGameLoop() {
   requestAnimationFrame(gameLoop);
 }
 
+function updateTimerHud() {
+  timerValue.textContent = String(timeRemaining);
+}
+
+function stopLevelTimer() {
+  if (timerInterval !== null) {
+    window.clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function startLevelTimer() {
+  stopLevelTimer();
+  timeRemaining = currentLevel.timeLimit;
+  updateTimerHud();
+  timerInterval = window.setInterval(() => {
+    if (levelComplete || gameOver || timeUp) {
+      stopLevelTimer();
+      return;
+    }
+
+    timeRemaining = Math.max(0, timeRemaining - 1);
+    updateTimerHud();
+
+    if (timeRemaining === 0) {
+      timeUp = true;
+      timeUpPanel.hidden = false;
+      stopLevelTimer();
+    }
+  }, 1000);
+}
+
 function restartLevel() {
   PLAYER_CELL.column = currentLevel.start.column;
   PLAYER_CELL.row = currentLevel.start.row;
   lockedDirection = null;
   levelComplete = false;
   gameOver = false;
+  timeUp = false;
   completionMessage.hidden = true;
   level2Briefing.hidden = true;
   gameOverPanel.hidden = true;
+  timeUpPanel.hidden = true;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   resetHazards();
+  startLevelTimer();
   startGameLoop();
 }
 
@@ -345,6 +389,7 @@ function startLevel() {
   }
 
   gameStarted = true;
+  startLevelTimer();
   startGameLoop();
 }
 
@@ -360,7 +405,7 @@ window.addEventListener("keydown", (event) => {
     event.preventDefault();
   }
 
-  if (!gameStarted || levelComplete || gameOver || event.repeat) {
+  if (!gameStarted || levelComplete || gameOver || timeUp || event.repeat) {
     return;
   }
 
@@ -389,6 +434,7 @@ window.addEventListener("keydown", (event) => {
 
   if (PLAYER_CELL.column === currentLevel.goal.column && PLAYER_CELL.row === currentLevel.goal.row) {
     levelComplete = true;
+    stopLevelTimer();
     completionMessage.hidden = false;
 
     if (currentLevel === LEVEL_1) {
@@ -421,6 +467,7 @@ tutorialNextButton.addEventListener("click", () => {
 
 restartButton.addEventListener("click", restartLevel);
 retryButton.addEventListener("click", restartLevel);
+timeUpRetryButton.addEventListener("click", restartLevel);
 
 level2StartButton.addEventListener("click", () => {
   currentLevel = LEVEL_2;

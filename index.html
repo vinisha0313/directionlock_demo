@@ -46,6 +46,10 @@
             <span class="direction-arrow" id="direction-arrow" aria-hidden="true">—</span>
             <span class="direction-word" id="direction-word">NO LOCK</span>
           </div>
+          <div class="timer-hud" role="timer" aria-label="Time remaining">
+            <span id="timer-value">60</span>
+            <span>s</span>
+          </div>
           <button class="restart-button" id="restart-button" type="button" aria-label="Restart current level">
             Restart
           </button>
@@ -72,6 +76,11 @@
           <p class="eyebrow">HAZARD COLLISION</p>
           <h2 id="game-over-heading">Game Over</h2>
           <button class="start-button" id="retry-button" type="button">Retry</button>
+        </section>
+        <section class="pre-game-screen next-level-panel" id="time-up-panel" aria-labelledby="time-up-heading" hidden>
+          <p class="eyebrow">TIME EXPIRED</p>
+          <h2 id="time-up-heading">Time Up</h2>
+          <button class="start-button" id="time-up-retry-button" type="button">Retry</button>
         </section>
         <canvas
           class="game-canvas"
