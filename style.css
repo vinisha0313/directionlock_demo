@@ -325,10 +325,22 @@ h1 span {
 }
 
 @keyframes lock-flash {
-  35% {
-    border-color: #7fffd4;
-    background: rgba(127, 255, 212, 0.28);
-    box-shadow: 0 0 28px rgba(127, 255, 212, 0.45);
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  15%,
+  45%,
+  75% {
+    transform: translateX(-3px);
+    border-color: #ff6b85;
+    background: rgba(255, 54, 93, 0.2);
+    box-shadow: 0 0 28px rgba(255, 54, 93, 0.4);
+  }
+  30%,
+  60%,
+  90% {
+    transform: translateX(3px);
   }
 }
 

@@ -108,6 +108,11 @@ const PLAYER_CELL = {
   column: currentLevel.start.column,
   row: currentLevel.start.row
 };
+const PLAYER_VISUAL = {
+  column: currentLevel.start.column,
+  row: currentLevel.start.row
+};
+const PLAYER_MOVE_DURATION = 160;
 const DIRECTIONS = {
   up: { name: "up", arrow: "↑", column: 0, row: -1 },
   down: { name: "down", arrow: "↓", column: 0, row: 1 },
@@ -143,6 +148,7 @@ let timeUp = false;
 let tutorialStep = 0;
 let activeHazards = [];
 let lastFrameTime = null;
+let playerMotion = null;
 let timeRemaining = LEVEL_1.timeLimit;
 let timerInterval = null;
 let movesUsed = 0;
@@ -172,8 +178,8 @@ function drawGrid() {
 
 function drawPlayer() {
   const inset = (GRID_SIZE - PLAYER_SIZE) / 2;
-  const x = PLAYER_CELL.column * GRID_SIZE + inset;
-  const y = PLAYER_CELL.row * GRID_SIZE + inset;
+  const x = PLAYER_VISUAL.column * GRID_SIZE + inset;
+  const y = PLAYER_VISUAL.row * GRID_SIZE + inset;
 
   context.shadowColor = "#7fffd4";
   context.shadowBlur = 12;
@@ -199,17 +205,20 @@ function drawWalls() {
   });
 }
 
-function drawGoal() {
+function drawGoal(timestamp) {
   const inset = 4;
   const size = GRID_SIZE - inset * 2;
   const x = currentLevel.goal.column * GRID_SIZE + inset;
   const y = currentLevel.goal.row * GRID_SIZE + inset;
+  const pulse = (Math.sin(timestamp / 260) + 1) / 2;
 
   context.save();
   context.shadowColor = "#ffca70";
-  context.shadowBlur = 18;
+  context.shadowBlur = 12 + pulse * 18;
+  context.globalAlpha = 0.82 + pulse * 0.18;
   context.fillStyle = "#ffca70";
   context.fillRect(x, y, size, size);
+  context.globalAlpha = 1;
   context.shadowBlur = 0;
   context.strokeStyle = "#fff1c8";
   context.lineWidth = 2;
@@ -252,6 +261,43 @@ function updateHazards(deltaTime) {
   });
 }
 
+function startPlayerMotion() {
+  playerMotion = {
+    fromColumn: PLAYER_VISUAL.column,
+    fromRow: PLAYER_VISUAL.row,
+    toColumn: PLAYER_CELL.column,
+    toRow: PLAYER_CELL.row,
+    elapsed: 0
+  };
+}
+
+function updatePlayerMotion(deltaTime) {
+  if (!playerMotion) {
+    return;
+  }
+
+  playerMotion.elapsed = Math.min(PLAYER_MOVE_DURATION, playerMotion.elapsed + deltaTime);
+  const progress = playerMotion.elapsed / PLAYER_MOVE_DURATION;
+  const easedProgress = progress * progress * (3 - 2 * progress);
+
+  PLAYER_VISUAL.column =
+    playerMotion.fromColumn + (playerMotion.toColumn - playerMotion.fromColumn) * easedProgress;
+  PLAYER_VISUAL.row =
+    playerMotion.fromRow + (playerMotion.toRow - playerMotion.fromRow) * easedProgress;
+
+  if (progress === 1) {
+    PLAYER_VISUAL.column = playerMotion.toColumn;
+    PLAYER_VISUAL.row = playerMotion.toRow;
+    playerMotion = null;
+  }
+}
+
+function resetPlayerMotion() {
+  PLAYER_VISUAL.column = PLAYER_CELL.column;
+  PLAYER_VISUAL.row = PLAYER_CELL.row;
+  playerMotion = null;
+}
+
 function checkHazardCollision() {
   const collided = activeHazards.some(({ cell }) =>
     cell.column === PLAYER_CELL.column && cell.row === PLAYER_CELL.row
@@ -281,17 +327,13 @@ function resetHazards() {
 function drawGame() {
   drawGrid();
   drawWalls();
-  drawGoal();
+  drawGoal(performance.now());
   drawHazards();
   drawPlayer();
 }
 
 function gameLoop(timestamp) {
-  if (!gameStarted || gameOver || levelComplete || timeUp) {
-    if (gameStarted) {
-      drawGame();
-    }
-
+  if (!gameStarted) {
     gameLoopRunning = false;
     lastFrameTime = null;
     return;
@@ -299,15 +341,20 @@ function gameLoop(timestamp) {
 
   const deltaTime = lastFrameTime === null ? 0 : Math.min(timestamp - lastFrameTime, 100);
   lastFrameTime = timestamp;
-  updateHazards(deltaTime);
 
-  if (checkHazardCollision()) {
-    drawGame();
+  if (!gameOver && !levelComplete && !timeUp) {
+    updateHazards(deltaTime);
+    checkHazardCollision();
+  }
+
+  updatePlayerMotion(deltaTime);
+  drawGame();
+
+  if ((!gameOver && !levelComplete && !timeUp) || playerMotion) {
+    requestAnimationFrame(gameLoop);
+  } else {
     gameLoopRunning = false;
     lastFrameTime = null;
-  } else {
-    drawGame();
-    requestAnimationFrame(gameLoop);
   }
 }
 
@@ -394,6 +441,7 @@ function startLevelTimer() {
 function restartLevel() {
   PLAYER_CELL.column = currentLevel.start.column;
   PLAYER_CELL.row = currentLevel.start.row;
+  resetPlayerMotion();
   lockedDirection = null;
   levelComplete = false;
   gameOver = false;
@@ -418,6 +466,7 @@ function playAgain() {
   currentLevel = LEVEL_1;
   PLAYER_CELL.column = currentLevel.start.column;
   PLAYER_CELL.row = currentLevel.start.row;
+  resetPlayerMotion();
   gameStarted = false;
   lockedDirection = null;
   levelComplete = false;
@@ -513,6 +562,7 @@ window.addEventListener("keydown", (event) => {
 
   PLAYER_CELL.column = nextColumn;
   PLAYER_CELL.row = nextRow;
+  startPlayerMotion();
   lockedDirection = direction.name;
   movesUsed += 1;
   updateDirectionHud();
