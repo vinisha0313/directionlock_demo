@@ -8,6 +8,22 @@ const PLAYER_CELL = {
   column: Math.floor(gameCanvas.width / GRID_SIZE / 2),
   row: Math.floor(gameCanvas.height / GRID_SIZE / 2)
 };
+const level = [
+  { column: 10, row: 6 },
+  { column: 5, row: 5 },
+  { column: 6, row: 5 },
+  { column: 7, row: 5 },
+  { column: 14, row: 3 },
+  { column: 15, row: 3 },
+  { column: 16, row: 3 },
+  { column: 4, row: 9 },
+  { column: 5, row: 9 },
+  { column: 6, row: 9 },
+  { column: 13, row: 11 },
+  { column: 14, row: 11 },
+  { column: 15, row: 11 },
+  { column: 16, row: 11 }
+];
 const KEY_DIRECTIONS = {
   arrowup: { column: 0, row: -1 },
   w: { column: 0, row: -1 },
@@ -58,8 +74,26 @@ function drawPlayer() {
   context.shadowBlur = 0;
 }
 
+function drawWalls() {
+  const inset = 3;
+  const size = GRID_SIZE - inset * 2;
+
+  context.fillStyle = "#343d5b";
+  context.strokeStyle = "#69769f";
+  context.lineWidth = 2;
+
+  level.forEach(({ column, row }) => {
+    const x = column * GRID_SIZE + inset;
+    const y = row * GRID_SIZE + inset;
+
+    context.fillRect(x, y, size, size);
+    context.strokeRect(x, y, size, size);
+  });
+}
+
 function gameLoop() {
   drawGrid();
+  drawWalls();
   drawPlayer();
   requestAnimationFrame(gameLoop);
 }
@@ -82,9 +116,15 @@ window.addEventListener("keydown", (event) => {
 
   const maxColumn = Math.floor(gameCanvas.width / GRID_SIZE) - 1;
   const maxRow = Math.floor(gameCanvas.height / GRID_SIZE) - 1;
+  const nextColumn = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
+  const nextRow = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
 
-  PLAYER_CELL.column = Math.max(0, Math.min(maxColumn, PLAYER_CELL.column + direction.column));
-  PLAYER_CELL.row = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
+  if (level.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+    return;
+  }
+
+  PLAYER_CELL.column = nextColumn;
+  PLAYER_CELL.row = nextRow;
 });
 
 startButton.addEventListener("click", () => {
