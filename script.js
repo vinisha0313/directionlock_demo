@@ -2,7 +2,9 @@ const titleScreen = document.getElementById("title-screen");
 const startButton = document.getElementById("start-button");
 const levelIntro = document.getElementById("level-intro");
 const levelStartButton = document.getElementById("level-start-button");
-const level2Briefing = document.getElementById("level2-briefing");
+const level1CompleteScreen = document.getElementById("level1-complete-screen");
+const nextLevelButton = document.getElementById("next-level-button");
+const level2StartScreen = document.getElementById("level2-start-screen");
 const level2StartButton = document.getElementById("level2-start-button");
 const gameOverPanel = document.getElementById("game-over-panel");
 const retryButton = document.getElementById("retry-button");
@@ -17,10 +19,20 @@ const tutorialStepCount = document.getElementById("tutorial-step-count");
 const tutorialMessage = document.getElementById("tutorial-message");
 const tutorialNextButton = document.getElementById("tutorial-next-button");
 const gameArea = document.getElementById("game-area");
+const gameScreens = [
+  titleScreen,
+  levelIntro,
+  tutorialScreen,
+  level1CompleteScreen,
+  level2StartScreen,
+  gameArea,
+  gameOverPanel,
+  timeUpPanel,
+  youWinPanel
+];
 const directionHud = document.getElementById("direction-hud");
 const directionArrow = document.getElementById("direction-arrow");
 const directionWord = document.getElementById("direction-word");
-const completionMessage = document.getElementById("completion-message");
 const restartButton = document.getElementById("restart-button");
 const muteButton = document.getElementById("mute-button");
 const touchControls = document.getElementById("touch-controls");
@@ -139,6 +151,13 @@ const KEY_DIRECTIONS = {
 
 if (!context) {
   throw new Error("Unable to initialize the game canvas.");
+}
+
+// Show one top-level screen and hide every other screen.
+function showScreen(activeScreen) {
+  gameScreens.forEach((screen) => {
+    screen.hidden = screen !== activeScreen;
+  });
 }
 
 let gameStarted = false;
@@ -314,7 +333,7 @@ function checkHazardCollision() {
   if (collided) {
     if (!gameOver) {
       gameOver = true;
-      gameOverPanel.hidden = false;
+      showScreen(gameOverPanel);
       touchControls.hidden = true;
       stopLevelTimer();
       playSound("lose");
@@ -533,7 +552,7 @@ function startLevelTimer() {
 
     if (timeRemaining === 0) {
       timeUp = true;
-      timeUpPanel.hidden = false;
+      showScreen(timeUpPanel);
       touchControls.hidden = true;
       stopLevelTimer();
       playSound("lose");
@@ -552,16 +571,12 @@ function restartLevel() {
   timeUp = false;
   movesUsed = 0;
   currentScore = 0;
-  completionMessage.hidden = true;
-  level2Briefing.hidden = true;
-  gameOverPanel.hidden = true;
-  timeUpPanel.hidden = true;
-  youWinPanel.hidden = true;
   touchControls.hidden = false;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   resetHazards();
+  showScreen(gameArea);
   startLevelTimer();
   startGameLoop();
 }
@@ -581,21 +596,13 @@ function playAgain() {
   movesUsed = 0;
   currentScore = 0;
   timeRemaining = currentLevel.timeLimit;
-  titleScreen.hidden = true;
-  levelIntro.hidden = false;
-  tutorialScreen.hidden = true;
-  gameArea.hidden = true;
-  completionMessage.hidden = true;
-  level2Briefing.hidden = true;
-  gameOverPanel.hidden = true;
-  timeUpPanel.hidden = true;
-  youWinPanel.hidden = true;
   restartButton.hidden = false;
   directionHud.classList.remove("is-flashing");
   updateDirectionHud();
   updateTimerHud();
   updateScoreHud();
   resetHazards();
+  showScreen(levelIntro);
 }
 
 function updateDirectionHud() {
@@ -624,9 +631,7 @@ function showTutorialStep() {
 
 // Begin the timer and game loop when Start Level is clicked.
 function startLevel() {
-  levelIntro.hidden = true;
-  tutorialScreen.hidden = true;
-  gameArea.hidden = false;
+  showScreen(gameArea);
 
   if (gameStarted) {
     return;
@@ -684,17 +689,15 @@ function handleDirection(direction) {
     levelComplete = true;
     touchControls.hidden = true;
     stopLevelTimer();
-    completionMessage.hidden = false;
     saveHighScore();
 
     if (currentLevel === LEVEL_1) {
-      level2Briefing.hidden = false;
+      showScreen(level1CompleteScreen);
       playSound("move");
     } else {
-      completionMessage.hidden = true;
       finalScoreValue.textContent = String(currentScore);
       finalHighScoreValue.textContent = String(highScore);
-      youWinPanel.hidden = false;
+      showScreen(youWinPanel);
       restartButton.hidden = true;
       playSound("win");
     }
@@ -733,11 +736,9 @@ touchControls.querySelectorAll("[data-direction]").forEach((button) => {
 });
 
 startButton.addEventListener("click", () => {
-  titleScreen.hidden = true;
-  levelIntro.hidden = true;
   tutorialStep = 0;
   showTutorialStep();
-  tutorialScreen.hidden = false;
+  showScreen(tutorialScreen);
 });
 
 levelStartButton.addEventListener("click", () => {
@@ -751,8 +752,11 @@ tutorialNextButton.addEventListener("click", () => {
     return;
   }
 
-  tutorialScreen.hidden = true;
-  levelIntro.hidden = false;
+  showScreen(levelIntro);
+});
+
+nextLevelButton.addEventListener("click", () => {
+  showScreen(level2StartScreen);
 });
 
 restartButton.addEventListener("click", restartLevel);

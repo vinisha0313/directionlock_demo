@@ -40,6 +40,28 @@
         <button class="start-button" id="tutorial-next-button" type="button">Next</button>
       </section>
 
+      <section class="pre-game-screen next-level-panel" id="level1-complete-screen" aria-labelledby="level1-complete-heading" hidden>
+        <p class="eyebrow">LEVEL COMPLETE</p>
+        <h2 id="level1-complete-heading">Level 1 Complete</h2>
+        <button class="start-button" id="next-level-button" type="button">Next Level</button>
+      </section>
+
+      <section class="pre-game-screen next-level-panel" id="level2-start-screen" aria-labelledby="level2-heading" hidden>
+        <p class="eyebrow">GET READY</p>
+        <h2 id="level2-heading">Level 2</h2>
+        <dl class="level-details">
+          <div>
+            <dt>Difficulty</dt>
+            <dd>Medium</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>45s</dd>
+          </div>
+        </dl>
+        <button class="start-button" id="level2-start-button" type="button">Start Level 2</button>
+      </section>
+
       <section class="game-area" id="game-area" aria-label="Direction Lock game" hidden>
         <div class="game-toolbar">
           <div class="direction-hud" id="direction-hud" aria-live="polite" aria-atomic="true">
@@ -61,49 +83,6 @@
             Mute
           </button>
         </div>
-        <p class="completion-message" id="completion-message" role="status" hidden>
-          LEVEL COMPLETE
-        </p>
-        <section class="pre-game-screen next-level-panel" id="level2-briefing" aria-labelledby="level2-heading" hidden>
-          <p class="eyebrow">LEVEL COMPLETE</p>
-          <h2 id="level2-heading">Level 2</h2>
-          <dl class="level-details">
-            <div>
-              <dt>Difficulty</dt>
-              <dd>Medium</dd>
-            </div>
-            <div>
-              <dt>Time</dt>
-              <dd>45s</dd>
-            </div>
-          </dl>
-          <button class="start-button" id="level2-start-button" type="button">Start Level 2</button>
-        </section>
-        <section class="pre-game-screen next-level-panel" id="game-over-panel" aria-labelledby="game-over-heading" hidden>
-          <p class="eyebrow">HAZARD COLLISION</p>
-          <h2 id="game-over-heading">Game Over</h2>
-          <button class="start-button" id="retry-button" type="button">Retry</button>
-        </section>
-        <section class="pre-game-screen next-level-panel" id="time-up-panel" aria-labelledby="time-up-heading" hidden>
-          <p class="eyebrow">TIME EXPIRED</p>
-          <h2 id="time-up-heading">Time Up</h2>
-          <button class="start-button" id="time-up-retry-button" type="button">Retry</button>
-        </section>
-        <section class="pre-game-screen next-level-panel" id="you-win-panel" aria-labelledby="you-win-heading" hidden>
-          <p class="eyebrow">LEVEL 2 COMPLETE</p>
-          <h2 id="you-win-heading">You Win</h2>
-          <dl class="level-details">
-            <div>
-              <dt>Final Score</dt>
-              <dd id="final-score">0</dd>
-            </div>
-            <div>
-              <dt>High Score</dt>
-              <dd id="final-high-score">0</dd>
-            </div>
-          </dl>
-          <button class="start-button" id="play-again-button" type="button">Play Again</button>
-        </section>
         <canvas
           class="game-canvas"
           id="game-canvas"
@@ -117,6 +96,34 @@
           <button class="touch-control touch-down" type="button" data-direction="down" aria-label="Move down">↓</button>
           <button class="touch-control touch-right" type="button" data-direction="right" aria-label="Move right">→</button>
         </div>
+      </section>
+
+      <section class="pre-game-screen next-level-panel" id="game-over-panel" aria-labelledby="game-over-heading" hidden>
+        <p class="eyebrow">HAZARD COLLISION</p>
+        <h2 id="game-over-heading">Game Over</h2>
+        <button class="start-button" id="retry-button" type="button">Retry</button>
+      </section>
+
+      <section class="pre-game-screen next-level-panel" id="time-up-panel" aria-labelledby="time-up-heading" hidden>
+        <p class="eyebrow">TIME EXPIRED</p>
+        <h2 id="time-up-heading">Time Up</h2>
+        <button class="start-button" id="time-up-retry-button" type="button">Retry</button>
+      </section>
+
+      <section class="pre-game-screen next-level-panel" id="you-win-panel" aria-labelledby="you-win-heading" hidden>
+        <p class="eyebrow">LEVEL 2 COMPLETE</p>
+        <h2 id="you-win-heading">You Win</h2>
+        <dl class="level-details">
+          <div>
+            <dt>Final Score</dt>
+            <dd id="final-score">0</dd>
+          </div>
+          <div>
+            <dt>High Score</dt>
+            <dd id="final-high-score">0</dd>
+          </div>
+        </dl>
+        <button class="start-button" id="play-again-button" type="button">Play Again</button>
       </section>
     </main>
     <script src="script.js"></script>

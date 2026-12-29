@@ -12,12 +12,13 @@
 }
 
 body {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100svh;
   margin: 0;
   display: grid;
   place-items: center;
   place-items: safe center;
-  overflow-x: hidden;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 42%, rgba(32, 47, 91, 0.3), transparent 58%),
     #080a12;
@@ -37,8 +38,11 @@ body::before {
 
 .game-shell {
   width: min(100%, 920px);
+  height: 100%;
+  min-height: 0;
   display: grid;
   place-items: center;
+  overflow: hidden;
   padding: clamp(16px, 5vh, 48px) clamp(12px, 3vw, 24px);
 }
 
@@ -149,25 +153,6 @@ body::before {
   margin-left: 4px;
   color: #7fffd4;
   font-size: 0.9rem;
-}
-
-.completion-message {
-  margin: 0;
-  justify-self: center;
-  padding: 10px 20px;
-  border: 1px solid rgba(255, 202, 112, 0.7);
-  border-radius: 6px;
-  background: rgba(37, 29, 22, 0.92);
-  box-shadow: 0 0 24px rgba(255, 202, 112, 0.2);
-  color: #ffda98;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
-.completion-message[hidden] {
-  display: none;
 }
 
 .direction-hud.is-flashing {
