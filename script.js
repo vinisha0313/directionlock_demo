@@ -22,6 +22,7 @@ const directionArrow = document.getElementById("direction-arrow");
 const directionWord = document.getElementById("direction-word");
 const completionMessage = document.getElementById("completion-message");
 const restartButton = document.getElementById("restart-button");
+const muteButton = document.getElementById("mute-button");
 const timerValue = document.getElementById("timer-value");
 const scoreValue = document.getElementById("score-value");
 const highScoreValue = document.getElementById("high-score-value");
@@ -154,6 +155,10 @@ let timerInterval = null;
 let movesUsed = 0;
 let currentScore = 0;
 let highScore = loadHighScore();
+let audioContext = null;
+let audioUnavailableWarningShown = false;
+let audioInitializationFailed = false;
+let muted = false;
 
 function drawGrid() {
   context.fillStyle = "#0d1120";
@@ -304,9 +309,12 @@ function checkHazardCollision() {
   );
 
   if (collided) {
-    gameOver = true;
-    gameOverPanel.hidden = false;
-    stopLevelTimer();
+    if (!gameOver) {
+      gameOver = true;
+      gameOverPanel.hidden = false;
+      stopLevelTimer();
+      playSound("lose");
+    }
   }
 
   return collided;
@@ -369,6 +377,93 @@ function startGameLoop() {
 
 function updateTimerHud() {
   timerValue.textContent = String(timeRemaining);
+}
+
+function getAudioContext() {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+
+  if (audioInitializationFailed) {
+    return null;
+  }
+
+  if (!AudioContextConstructor) {
+    if (!audioUnavailableWarningShown) {
+      console.warn("Web Audio API is not supported; Direction Lock sounds are unavailable.");
+      audioUnavailableWarningShown = true;
+    }
+    return null;
+  }
+
+  if (!audioContext) {
+    try {
+      audioContext = new AudioContextConstructor();
+    } catch (error) {
+      console.error("Unable to create the Web Audio context.", error);
+      audioInitializationFailed = true;
+      return null;
+    }
+  }
+
+  if (audioContext.state === "suspended") {
+    audioContext.resume().catch((error) => {
+      console.error("Unable to resume the Web Audio context.", error);
+    });
+  }
+
+  return audioContext;
+}
+
+function playTone(context, tone) {
+  const startTime = context.currentTime + tone.delay;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+
+  oscillator.type = tone.type;
+  oscillator.frequency.setValueAtTime(tone.frequency, startTime);
+
+  if (tone.endFrequency) {
+    oscillator.frequency.exponentialRampToValueAtTime(tone.endFrequency, startTime + tone.duration);
+  }
+
+  gain.gain.setValueAtTime(0.0001, startTime);
+  gain.gain.exponentialRampToValueAtTime(tone.volume, startTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, startTime + tone.duration);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(startTime);
+  oscillator.stop(startTime + tone.duration);
+}
+
+function playSound(cue) {
+  if (muted) {
+    return;
+  }
+
+  const context = getAudioContext();
+
+  if (!context) {
+    return;
+  }
+
+  const tones = {
+    move: [
+      { frequency: 480, endFrequency: 640, duration: 0.09, delay: 0, type: "sine", volume: 0.045 }
+    ],
+    blocked: [
+      { frequency: 190, endFrequency: 115, duration: 0.13, delay: 0, type: "square", volume: 0.04 }
+    ],
+    win: [
+      { frequency: 523, duration: 0.12, delay: 0, type: "triangle", volume: 0.05 },
+      { frequency: 659, duration: 0.12, delay: 0.12, type: "triangle", volume: 0.05 },
+      { frequency: 784, duration: 0.2, delay: 0.24, type: "triangle", volume: 0.05 }
+    ],
+    lose: [
+      { frequency: 330, duration: 0.14, delay: 0, type: "triangle", volume: 0.05 },
+      { frequency: 220, duration: 0.2, delay: 0.14, type: "triangle", volume: 0.05 }
+    ]
+  };
+
+  tones[cue].forEach((tone) => playTone(context, tone));
 }
 
 function loadHighScore() {
@@ -434,6 +529,7 @@ function startLevelTimer() {
       timeUp = true;
       timeUpPanel.hidden = false;
       stopLevelTimer();
+      playSound("lose");
     }
   }, 1000);
 }
@@ -526,6 +622,9 @@ function startLevel() {
   }
 
   gameStarted = true;
+  if (!muted) {
+    getAudioContext();
+  }
   startLevelTimer();
   startGameLoop();
 }
@@ -548,6 +647,7 @@ window.addEventListener("keydown", (event) => {
 
   if (direction.name === lockedDirection) {
     flashDirectionHud();
+    playSound("blocked");
     return;
   }
 
@@ -557,6 +657,7 @@ window.addEventListener("keydown", (event) => {
   const nextRow = Math.max(0, Math.min(maxRow, PLAYER_CELL.row + direction.row));
 
   if (currentLevel.walls.some((wall) => wall.column === nextColumn && wall.row === nextRow)) {
+    playSound("blocked");
     return;
   }
 
@@ -580,13 +681,17 @@ window.addEventListener("keydown", (event) => {
 
     if (currentLevel === LEVEL_1) {
       level2Briefing.hidden = false;
+      playSound("move");
     } else {
       completionMessage.hidden = true;
       finalScoreValue.textContent = String(currentScore);
       finalHighScoreValue.textContent = String(highScore);
       youWinPanel.hidden = false;
       restartButton.hidden = true;
+      playSound("win");
     }
+  } else {
+    playSound("move");
   }
 });
 
@@ -620,4 +725,22 @@ playAgainButton.addEventListener("click", playAgain);
 level2StartButton.addEventListener("click", () => {
   currentLevel = LEVEL_2;
   restartLevel();
+  if (!muted) {
+    getAudioContext();
+  }
+});
+
+muteButton.addEventListener("click", () => {
+  muted = !muted;
+  muteButton.textContent = muted ? "Unmute" : "Mute";
+  muteButton.setAttribute("aria-label", muted ? "Unmute sound" : "Mute sound");
+  muteButton.setAttribute("aria-pressed", String(muted));
+
+  if (muted && audioContext && audioContext.state === "running") {
+    audioContext.suspend().catch((error) => {
+      console.error("Unable to suspend the Web Audio context.", error);
+    });
+  } else if (!muted) {
+    getAudioContext();
+  }
 });
